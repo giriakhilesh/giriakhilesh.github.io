@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17231d">
+  <meta name="theme-color" content="#101712">
   <meta name="description" content="Portfolio of Giri Akhilesh — accounting, operations and documentation.">
   <title>Giri Akhilesh — Accountant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -357,9 +357,9 @@
 
     const themeToggle=document.querySelector("#theme-toggle");
     const themeIcon=document.querySelector("#theme-icon");
-    let savedTheme="light";
-    try{savedTheme=localStorage.getItem("giri-portfolio-theme")||"light";}catch(_){}
-    if(savedTheme!=="dark"&&savedTheme!=="light")savedTheme="light";
+    let savedTheme="dark";
+    try{savedTheme=localStorage.getItem("giri-portfolio-theme-v2")||"dark";}catch(_){}
+    if(savedTheme!=="dark"&&savedTheme!=="light")savedTheme="dark";
     document.documentElement.dataset.theme=savedTheme;
     function updateThemeButton(){
       const dark=document.documentElement.dataset.theme==="dark";
@@ -371,7 +371,7 @@
     themeToggle.addEventListener("click",()=>{
       const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
       document.documentElement.dataset.theme=next;
-      try{localStorage.setItem("giri-portfolio-theme",next);}catch(_){}
+      try{localStorage.setItem("giri-portfolio-theme-v2",next);}catch(_){}
       updateThemeButton();
     });
 
@@ -555,9 +555,10 @@
         const result=await response.json();
         if(thisRequest!==requestToken)return;
         if(!result.success||typeof result.bestmove!=="string")throw new Error(result.error||"No engine move was returned.");
-        const match=result.bestmove.match(/bestmove\\s+([a-h][1-8][a-h][1-8][qrbn]?)/i);
-        if(!match)throw new Error("The engine returned an unreadable move.");
-        const uci=match[1];
+        const match=result.bestmove.match(/(?:^|\s)bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?)(?:\s|$)/i);
+        const bareMove=result.bestmove.trim().match(/^([a-h][1-8][a-h][1-8][qrbn]?)$/i);
+        const uci=match?match[1]:(bareMove?bareMove[1]:null);
+        if(!uci)throw new Error("The engine returned an unreadable move.");
         game.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci[4]?{promotion:uci[4].toLowerCase()}:{})});
         isThinking=false;engineError=false;activeController=null;renderGame();
       }catch(error){
